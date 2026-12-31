@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Clay County, FL — Tax Deed GIS Screener</title>
-  <meta name="description" content="Interactive Clay County, Florida tax deed property screener with live FEMA NFHL flood zone and USFWS NWI wetland GIS overlays, client-side geocoding, and CSV import/export." />
+  <title>Deederino — Tax Deed GIS Screener</title>
+  <meta name="description" content="Deederino is a nationwide U.S. tax deed property screener with live FEMA NFHL flood zone and USFWS NWI wetland GIS overlays, smart CSV column mapping, dynamic Quick Jump pills, and client-side geocoding." />
   <meta name="theme-color" content="#0f172a" />
-  <meta property="og:title" content="Clay County, FL — Tax Deed GIS Screener" />
-  <meta property="og:description" content="Screen Clay County, FL tax deed parcels with live FEMA flood zone and USFWS wetland GIS overlays." />
+  <meta property="og:title" content="Deederino — Tax Deed GIS Screener" />
+  <meta property="og:description" content="Screen U.S. tax deed parcels with live FEMA flood zone and USFWS wetland GIS overlays, smart CSV import, and client-side geocoding." />
   <meta property="og:type" content="website" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2338bdf8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -138,36 +138,43 @@
           <i data-lucide="map-pin" class="w-5 h-5 text-sky-400"></i>
         </div>
         <div class="min-w-0">
-          <h1 class="text-sm sm:text-base font-semibold text-white truncate">Clay County Tax Deed GIS Screener</h1>
-          <p class="text-[11px] text-slate-400 truncate">FL Flood Zone (FEMA NFHL) &amp; Wetland (USFWS NWI) Early Screening</p>
+          <h1 class="text-sm sm:text-base font-semibold text-white truncate">Deederino — Tax Deed GIS Screener</h1>
+          <p class="text-[11px] text-slate-400 truncate">U.S. Flood Zone (FEMA NFHL) &amp; Wetland (USFWS NWI) Early Screening</p>
         </div>
       </div>
 
       <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-        <a href="https://clay.realtaxdeed.com" target="_blank" rel="noopener noreferrer"
+        <a href="https://msc.fema.gov/portal/home" target="_blank" rel="noopener noreferrer"
            class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition inline-flex items-center gap-1">
-          <span>RealAuction</span>
+          <span>FEMA MSC</span>
           <i data-lucide="external-link" class="w-3 h-3"></i>
         </a>
-        <a href="https://landmark.clayclerk.com/TaxDeed" target="_blank" rel="noopener noreferrer"
-           class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition inline-flex items-center gap-1">
-          <span>Clerk Landmark</span>
-          <i data-lucide="external-link" class="w-3 h-3"></i>
-        </a>
-        <a href="https://www.claycountygov.com/community/maps-and-map-data" target="_blank" rel="noopener noreferrer"
+        <a href="https://www.fws.gov/program/national-wetlands-inventory/wetlands-mapper" target="_blank" rel="noopener noreferrer"
            class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-slate-700 transition inline-flex items-center gap-1">
-          <span>Clay GIS</span>
+          <span>USFWS NWI</span>
           <i data-lucide="external-link" class="w-3 h-3"></i>
         </a>
+        <details class="relative">
+          <summary class="list-none cursor-pointer px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/35 transition inline-flex items-center gap-1">
+            <span>Sample Links (Clay, FL)</span>
+            <i data-lucide="chevron-down" class="w-3 h-3"></i>
+          </summary>
+          <div class="absolute right-0 mt-1.5 w-52 rounded-lg bg-slate-900 border border-slate-700 shadow-xl p-1.5 space-y-1 z-[1100] text-[11px]">
+            <a href="https://clay.realtaxdeed.com" target="_blank" rel="noopener noreferrer" class="block px-2 py-1 rounded hover:bg-slate-800 text-sky-300">Clay RealAuction</a>
+            <a href="https://landmark.clayclerk.com/TaxDeed" target="_blank" rel="noopener noreferrer" class="block px-2 py-1 rounded hover:bg-slate-800 text-sky-300">Clerk Tax Deeds (Landmark)</a>
+            <a href="https://www.claycountygov.com/community/maps-and-map-data" target="_blank" rel="noopener noreferrer" class="block px-2 py-1 rounded hover:bg-slate-800 text-emerald-300">Clay County GIS Maps</a>
+            <div class="px-2 py-1 text-[10px] text-slate-400 border-t border-slate-800 mt-1 pt-1">Clerk Tax Deeds: 904-529-4221</div>
+          </div>
+        </details>
       </div>
     </header>
 
     <div class="px-4 py-1.5 bg-amber-950/50 border-b border-amber-500/30 text-[11px] text-amber-200 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-1.5">
         <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-        <span>Early screening only — verify parcel boundaries, flood zones, wetlands, and liens against official FEMA, USFWS, and Clay County records before bidding.</span>
+        <span>Early screening only — verify exact parcel boundaries, flood zones, wetlands, liens, and auction rules with your local county clerk/appraiser, FEMA, and USFWS before bidding.</span>
       </div>
-      <span class="text-amber-300/90 font-medium">Clerk Tax Deeds: 904-529-4221</span>
+      <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/35 text-amber-200 font-medium text-[10px]">Sample data: Clay County, FL</span>
     </div>
 
     <div class="workspace">
@@ -225,6 +232,13 @@
 
           <div id="summaryStrip" class="grid grid-cols-4 gap-1 px-3 py-2 bg-slate-950/60 border-b border-slate-800 text-center text-[10px]"></div>
 
+          <div id="sampleDataBanner" class="px-3 py-1.5 bg-amber-950/30 border-b border-slate-800 text-[10px] text-amber-200/90 flex items-center justify-between gap-2">
+            <span>Loaded: <strong>Sample data (Clay County, FL)</strong></span>
+            <button id="bannerClearBtn" type="button" class="underline hover:text-white shrink-0">Load your own CSV</button>
+          </div>
+
+          <div id="quickJumpStrip" class="flex items-center gap-1.5 px-3 py-2 bg-slate-900/60 border-b border-slate-800 overflow-x-auto whitespace-nowrap"></div>
+
           <div id="propertyList" class="p-3 space-y-2.5"></div>
         </section>
 
@@ -238,7 +252,7 @@
               <input id="inParcel" type="text" placeholder="Parcel ID (e.g., 200823-002538-000-00)" required
                      class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" />
               <div class="flex gap-1.5">
-                <input id="inAddress" type="text" placeholder="Street address, city, FL"
+                <input id="inAddress" type="text" placeholder="Street address, city, state, ZIP"
                        class="flex-1 min-w-0 px-2.5 py-1.5 text-xs rounded-lg bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400" />
                 <button id="formGeocodeBtn" type="button" class="px-2.5 py-1.5 text-[11px] font-medium rounded-lg bg-teal-600/25 hover:bg-teal-600/40 text-teal-300 border border-teal-500/40 transition shrink-0">
                   Geocode
@@ -283,15 +297,30 @@
             <div id="importSummaryBox" class="hidden rounded-lg border border-emerald-500/35 bg-emerald-950/40 px-2.5 py-2 text-[11px] text-emerald-200"></div>
           </div>
 
-          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 flex items-center justify-between gap-2">
+          <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-2.5">
             <div>
-              <div class="text-xs font-medium text-slate-200">Reset Saved Data</div>
-              <div class="text-[10px] text-slate-400">Restore default verified Clay County parcels.</div>
+              <div class="text-xs font-medium text-slate-200">Dataset Controls</div>
+              <div class="text-[10px] text-slate-400">Start empty to import any U.S. county CSV, or restore the 5-parcel Clay County, FL sample set.</div>
             </div>
-            <button id="resetDataBtn" class="px-2.5 py-1.5 text-[11px] rounded-md bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition">
-              Reset
-            </button>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="clearAllBtn" type="button" class="py-1.5 px-2.5 text-[11px] rounded-md bg-rose-950/70 hover:bg-rose-900 text-rose-200 border border-rose-500/40 transition">
+                Clear All Parcels
+              </button>
+              <button id="resetDataBtn" type="button" class="py-1.5 px-2.5 text-[11px] rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+                Reset Sample Data
+              </button>
+            </div>
           </div>
+
+          <details class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 text-[11px] text-slate-300">
+            <summary class="cursor-pointer font-semibold text-amber-200">Sample County Links (Clay, FL)</summary>
+            <div class="mt-2 space-y-1.5 pl-1">
+              <a href="https://clay.realtaxdeed.com" target="_blank" rel="noopener noreferrer" class="block text-sky-300 hover:underline">Clay County RealAuction</a>
+              <a href="https://landmark.clayclerk.com/TaxDeed" target="_blank" rel="noopener noreferrer" class="block text-sky-300 hover:underline">Clay County Clerk Tax Deeds (Landmark)</a>
+              <a href="https://www.claycountygov.com/community/maps-and-map-data" target="_blank" rel="noopener noreferrer" class="block text-emerald-300 hover:underline">Clay County GIS Maps</a>
+              <div class="text-[10px] text-slate-400 pt-1">Clerk Tax Deeds phone: 904-529-4221</div>
+            </div>
+          </details>
         </section>
 
         <section id="panelLayers" class="sidebar-scroll hidden p-3 space-y-3">
@@ -343,14 +372,8 @@
           </div>
 
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-2">
-            <h2 class="text-xs font-semibold text-slate-200">Quick Jump</h2>
-            <div class="grid grid-cols-2 gap-1.5 text-[11px]">
-              <button data-jump="29.93,-81.82,10" class="jump-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">All Clay County</button>
-              <button data-jump="29.788,-82.012,13" class="jump-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Keystone Heights</button>
-              <button data-jump="29.991984,-81.678955,13" class="jump-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Green Cove Springs</button>
-              <button data-jump="30.0689,-81.8604,13" class="jump-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Middleburg</button>
-              <button data-jump="30.1661,-81.7065,13" class="jump-btn py-1.5 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 col-span-2">Orange Park</button>
-            </div>
+            <h2 class="text-xs font-semibold text-slate-200">Quick Jump (Active Parcels)</h2>
+            <div id="quickJumpGrid" class="flex flex-wrap gap-1.5 text-[11px]"></div>
           </div>
 
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-1.5 text-[11px] text-slate-300">
@@ -402,7 +425,7 @@
       </main>
     </div>
     <footer class="px-4 py-2 bg-slate-950 border-t border-slate-800 text-[10px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
-      <span><strong>Disclaimer:</strong> Screening tool only. Flood zones, wetlands, parcel coordinates, opening bids, and auction dates must be verified against official FEMA, USFWS, Clay County Clerk, and Clay County GIS records before bidding.</span>
+      <span><strong>Disclaimer:</strong> Screening tool only. Flood zones, wetlands, parcel coordinates, opening bids, liens, and auction rules must be verified against your local county clerk/appraiser, FEMA, and USFWS records before bidding.</span>
       <span class="text-slate-500">Hosted on GitHub Pages · No data leaves your browser except public GIS/geocoding lookups</span>
     </footer>
   </div>
@@ -915,6 +938,8 @@
     function renderList() {
       populateDateFilter();
       renderSummary();
+      renderQuickJumps();
+      updateSampleBanner();
       const filtered = getFilteredProperties();
       renderMarkers(filtered);
       const container = document.getElementById("propertyList");
@@ -1042,8 +1067,8 @@
       });
     }
 
-    function isClayArea(lat, lon) {
-      return !isNaN(lat) && !isNaN(lon) && lat >= 29.60 && lat <= 30.35 && lon >= -82.30 && lon <= -81.50;
+    function isValidUSArea(lat, lon) {
+      return !isNaN(lat) && !isNaN(lon) && lat >= 18.0 && lat <= 72.0 && lon >= -179.0 && lon <= -64.0;
     }
 
     function jsonp(url, ms = 7000) {
@@ -1077,7 +1102,7 @@
       if (!address || address.includes("2nd Jan 13 listing") || address.length < 6) {
         return null;
       }
-      const query = address.toLowerCase().includes("fl") ? address : address + ", Clay County, FL";
+      const query = address;
       try {
         const cUrl = `${CENSUS_GEOCODER_URL}?address=${encodeURIComponent(query)}&benchmark=Public_AR_Current&format=jsonp`;
         const data = await jsonp(cUrl, 6500);
@@ -1085,7 +1110,7 @@
         if (match && match.coordinates) {
           const lat = Number(match.coordinates.y);
           const lon = Number(match.coordinates.x);
-          if (isClayArea(lat, lon)) {
+          if (isValidUSArea(lat, lon)) {
             return { lat, lon, source: "US Census Geocoder", matched: match.matchedAddress || query };
           }
         }
@@ -1098,7 +1123,7 @@
         if (cand && cand.location && cand.score >= 70) {
           const lat = Number(cand.location.y);
           const lon = Number(cand.location.x);
-          if (isClayArea(lat, lon)) {
+          if (isValidUSArea(lat, lon)) {
             return { lat, lon, source: "Esri ArcGIS Geocoder", matched: cand.address || query };
           }
         }
@@ -1111,7 +1136,7 @@
         if (hit) {
           const lat = parseFloat(hit.lat);
           const lon = parseFloat(hit.lon);
-          if (isClayArea(lat, lon)) {
+          if (isValidUSArea(lat, lon)) {
             return { lat, lon, source: "OSM Nominatim", matched: hit.display_name || query };
           }
         }
@@ -1131,7 +1156,7 @@
         if (!silent) showToast(`Pinned ${prop.parcelId} via ${res.source}`);
         return true;
       }
-      if (!silent) showToast(`Could not geocode "${prop.address}" — verify on Clay GIS.`);
+      if (!silent) showToast(`Could not geocode "${prop.address}" — verify on local county GIS.`);
       return false;
     }
 
@@ -1344,12 +1369,80 @@
       nwiLayer.setOpacity(val / 100);
     });
 
-    document.querySelectorAll(".jump-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const [lat, lon, z] = btn.dataset.jump.split(",").map(Number);
-        map.setView([lat, lon], z);
+    function extractCityFromAddress(address) {
+      const clean = String(address || "").trim();
+      if (!clean) return "";
+      const parts = clean.split(",").map(x => x.trim()).filter(Boolean);
+      if (parts.length >= 3) {
+        const city = parts[parts.length - 2].replace(/\b\d{5}(?:-\d{4})?\b/g, "").trim();
+        if (city && !/^fl$/i.test(city) && !/\d/.test(city)) return city;
+      }
+      if (parts.length === 2) {
+        const second = parts[1].replace(/\b[A-Z]{2}\b\s*\d{5}(?:-\d{4})?$/i, "").replace(/\b\d{5}(?:-\d{4})?\b/g, "").trim();
+        if (second && second.length > 2 && !/\d/.test(second) && !/listing/i.test(second)) return second;
+        const first = parts[0].trim();
+        if (first && !/\d/.test(first) && first.length <= 28) return first;
+      }
+      return "";
+    }
+
+    function getParcelGroupLabel(p) {
+      const explicit = String(p.neighborhood || p.city || "").trim();
+      if (explicit) return explicit;
+      const parsedCity = extractCityFromAddress(p.address);
+      if (parsedCity) return parsedCity;
+      const zipMatch = String(p.address || "").match(/\b(\d{5})(?:-\d{4})?\b/);
+      if (zipMatch) return `ZIP ${zipMatch[1]}`;
+      return "Other";
+    }
+
+    function fitToParcels(list) {
+      const valid = (list || []).filter(p => !isNaN(p.lat) && !isNaN(p.lon));
+      if (!valid.length) return;
+      if (valid.length === 1) {
+        map.setView([valid[0].lat, valid[0].lon], 15, { animate: true });
+        return;
+      }
+      const bounds = L.latLngBounds(valid.map(p => [p.lat, p.lon]));
+      map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15, animate: true });
+    }
+
+    function renderQuickJumps() {
+      const groups = new Map();
+      properties.forEach(p => {
+        const label = getParcelGroupLabel(p);
+        if (!groups.has(label)) groups.set(label, []);
+        groups.get(label).push(p);
       });
-    });
+      const sorted = Array.from(groups.entries()).sort((a, b) => {
+        if (b[1].length !== a[1].length) return b[1].length - a[1].length;
+        return a[0].localeCompare(b[0]);
+      });
+      const pillClass = "px-2 py-1 rounded-md bg-slate-800 hover:bg-sky-600/30 hover:border-sky-400/60 text-slate-200 border border-slate-700 text-[10px] font-medium transition shrink-0";
+      const allBtn = `<button type="button" data-group="__ALL__" class="qj-btn ${pillClass} text-sky-300 border-sky-500/40 bg-sky-500/15">All (${properties.length})</button>`;
+      const groupBtns = sorted.slice(0, 12).map(([label, items]) =>
+        `<button type="button" data-group="${escapeHtml(label)}" class="qj-btn ${pillClass}">${escapeHtml(label)} (${items.length})</button>`
+      ).join("");
+      const html = allBtn + groupBtns;
+      const strip = document.getElementById("quickJumpStrip");
+      const grid = document.getElementById("quickJumpGrid");
+      if (strip) strip.innerHTML = html;
+      if (grid) grid.innerHTML = html;
+      [strip, grid].forEach(container => {
+        if (!container) return;
+        container.querySelectorAll(".qj-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const g = btn.dataset.group;
+            if (g === "__ALL__") {
+              fitToParcels(getFilteredProperties().length ? getFilteredProperties() : properties);
+              return;
+            }
+            const list = groups.get(g) || [];
+            fitToParcels(list);
+          });
+        });
+      });
+    }
 
     document.getElementById("searchInput").addEventListener("input", renderList);
     document.getElementById("riskFilter").addEventListener("change", renderList);
@@ -1385,7 +1478,7 @@
         document.getElementById("inLon").value = res.lon.toFixed(6);
         showToast(`Resolved via ${res.source}`);
       } else {
-        showToast("No Clay County match found — enter lat/lon manually.");
+        showToast("No U.S. address match found — enter lat/lon manually.");
       }
     });
 
@@ -1421,7 +1514,7 @@
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "clay_county_tax_deeds_screened.csv";
+      a.download = "deederino_screened_parcels.csv";
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
@@ -1502,6 +1595,7 @@
     const CSV_FIELDS = [
       { key: "parcelId", label: "Parcel ID", aliases: ["parcelid", "parcel", "apn", "folio", "renumber", "re", "accountnumber", "account", "pin", "strap", "taxid"] },
       { key: "address", label: "Street Address", aliases: ["propertyaddress", "siteaddress", "siteaddr", "streetaddress", "address", "situs", "location", "street"] },
+      { key: "neighborhood", label: "Neighborhood / Subdiv.", aliases: ["neighborhood", "subdivision", "subdiv", "community", "area", "district"] },
       { key: "city", label: "City (optional)", aliases: ["city", "town", "municipality"] },
       { key: "state", label: "State (optional)", aliases: ["state", "st"] },
       { key: "zip", label: "ZIP (optional)", aliases: ["zipcode", "zip", "postalcode", "postal"] },
@@ -1679,6 +1773,7 @@
       const get = (k) => (mapping[k] >= 0 && row[mapping[k]] !== undefined ? String(row[mapping[k]]).trim() : "");
       const parcelId = get("parcelId");
       let address = get("address");
+      const neighborhood = get("neighborhood");
       const city = get("city");
       const state = get("state");
       const zip = get("zip");
@@ -1695,7 +1790,7 @@
       const classification = get("classification") || "Imported";
       const certNo = get("certNo");
       const notes = get("notes");
-      return { parcelId, address, hasCoords, lat: hasCoords ? rawLat : NaN, lon: hasCoords ? rawLon : NaN, openingBid, saleDate, classification, certNo, notes };
+      return { parcelId, address, neighborhood, city, hasCoords, lat: hasCoords ? rawLat : NaN, lon: hasCoords ? rawLon : NaN, openingBid, saleDate, classification, certNo, notes };
     }
 
     function renderMapperPreview() {
@@ -1797,6 +1892,7 @@
       let updated = 0;
       let skipped = 0;
       const needsGeo = [];
+      const touched = [];
 
       dataRows.forEach((row, i) => {
         const rec = mapRowToRecord(row, mapping);
@@ -1818,6 +1914,8 @@
           if (rec.saleDate) existing.saleDate = rec.saleDate;
           if (rec.classification && rec.classification !== "Imported") existing.classification = rec.classification;
           if (rec.certNo) existing.certNo = rec.certNo;
+          if (rec.neighborhood) existing.neighborhood = rec.neighborhood;
+          if (rec.city) existing.city = rec.city;
           if (rec.notes) existing.notes = existing.notes ? `${existing.notes} | ${rec.notes}` : rec.notes;
           if (rec.hasCoords) {
             existing.lat = rec.lat;
@@ -1827,6 +1925,7 @@
           } else if (doAutoGeo && existing.coordAccuracy === "approx") {
             needsGeo.push(existing);
           }
+          touched.push(existing);
           updated++;
           return;
         }
@@ -1838,6 +1937,8 @@
           parcelId: parcelDisplay,
           certNo: rec.certNo,
           address: rec.address || `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
+          neighborhood: rec.neighborhood || "",
+          city: rec.city || "",
           lat,
           lon,
           coordAccuracy: rec.hasCoords ? "manual" : "approx",
@@ -1856,6 +1957,7 @@
           notes: rec.notes
         };
         properties.unshift(item);
+        touched.push(item);
         if (!rec.hasCoords && doAutoGeo && rec.address) needsGeo.push(item);
         added++;
       });
@@ -1863,7 +1965,10 @@
       closeCsvMapper();
       saveProperties();
       renderList();
-      if (added > 0 || updated > 0) switchTab("properties");
+      if (added > 0 || updated > 0) {
+        switchTab("properties");
+        fitToParcels(touched);
+      }
       const summaryText = `Import complete: ${added} added, ${updated} updated, ${skipped} skipped.`;
       const box = document.getElementById("importSummaryBox");
       if (box) {
@@ -1881,6 +1986,7 @@
           }
           if (count > 0) {
             renderList();
+            fitToParcels(touched);
             showToast(`Auto-geocoded ${count} of ${needsGeo.length} imported row(s).`);
           }
         })();
@@ -1907,6 +2013,25 @@
       reader.readAsText(file);
     });
 
+    function updateSampleBanner() {
+      const banner = document.getElementById("sampleDataBanner");
+      if (!banner) return;
+      const hasOnlySample = properties.length > 0 && properties.every(p => String(p.id || "").startsWith("clay-"));
+      banner.classList.toggle("hidden", !hasOnlySample);
+    }
+
+    document.getElementById("bannerClearBtn").addEventListener("click", () => {
+      switchTab("import");
+    });
+
+    document.getElementById("clearAllBtn").addEventListener("click", () => {
+      properties = [];
+      selectedId = null;
+      saveProperties();
+      renderList();
+      showToast("Cleared all parcels. Ready to import any U.S. county CSV.");
+    });
+
     document.getElementById("resetDataBtn").addEventListener("click", () => {
       properties = JSON.parse(JSON.stringify(DEFAULT_PROPERTIES));
       selectedId = null;
@@ -1914,7 +2039,7 @@
       switchTab("properties");
       renderList();
       map.setView([29.788, -82.010], 12);
-      showToast("Reset to default Clay County parcels.");
+      showToast("Restored sample Clay County, FL parcels.");
     });
 
     if (window.lucide) lucide.createIcons();
