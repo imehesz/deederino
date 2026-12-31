@@ -270,20 +270,17 @@
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 space-y-2.5">
             <h2 class="text-xs font-semibold text-slate-200 flex items-center gap-1.5">
               <i data-lucide="upload" class="w-3.5 h-3.5 text-emerald-400"></i>
-              <span>Import CSV / Paste Rows</span>
+              <span>Smart CSV Import &amp; Mapper</span>
             </h2>
-            <p class="text-[11px] text-slate-400">Accepts CSV files or pasted lines exported from RealAuction, Landmark, or spreadsheets. Supports headers like <code class="text-sky-300">parcel, address, lat, lon, bid, date, type, notes</code>.</p>
-            <input id="csvFileInput" type="file" accept=".csv,.txt"
+            <p class="text-[11px] text-slate-400">Auto-detects comma, semicolon, or tab delimiters, fuzzy-matches county/Table-to-CSV headers, cleans bids &amp; dates, and saves your mapping templates locally.</p>
+            <input id="csvFileInput" type="file" accept=".csv,.tsv,.txt"
                    class="block w-full text-[11px] text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-[11px] file:font-medium file:bg-slate-800 file:text-sky-300 hover:file:bg-slate-700 cursor-pointer" />
-            <textarea id="csvPasteInput" rows="4" placeholder="parcel_id,address,lat,lon,opening_bid,sale_date,type&#10;200823-000001-000-00,123 Oak St Keystone Heights FL,29.786,-82.025,4500,2027-01-13,Vacant"
+            <textarea id="csvPasteInput" rows="4" placeholder="Paste CSV/TSV rows here (with or without headers)..."
                       class="w-full px-2.5 py-1.5 text-[11px] font-mono rounded-lg bg-slate-800 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-emerald-400"></textarea>
-            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
-              <input id="csvAutoGeocode" type="checkbox" checked class="accent-teal-500 w-3.5 h-3.5" />
-              <span>Auto-geocode imported rows missing lat/lon</span>
-            </label>
             <button id="importPasteBtn" class="w-full py-2 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">
-              Import Pasted Rows
+              Preview &amp; Map Columns
             </button>
+            <div id="importSummaryBox" class="hidden rounded-lg border border-emerald-500/35 bg-emerald-950/40 px-2.5 py-2 text-[11px] text-emerald-200"></div>
           </div>
 
           <div class="rounded-xl border border-slate-800 bg-slate-900/60 p-3 flex items-center justify-between gap-2">
@@ -408,6 +405,71 @@
       <span><strong>Disclaimer:</strong> Screening tool only. Flood zones, wetlands, parcel coordinates, opening bids, and auction dates must be verified against official FEMA, USFWS, Clay County Clerk, and Clay County GIS records before bidding.</span>
       <span class="text-slate-500">Hosted on GitHub Pages · No data leaves your browser except public GIS/geocoding lookups</span>
     </footer>
+  </div>
+
+  <div id="csvMapperModal" class="hidden fixed inset-0 z-[1200] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="w-full max-w-4xl max-h-[92vh] bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-800 bg-slate-950/60">
+        <div>
+          <h2 class="text-sm font-semibold text-white">Map CSV Columns</h2>
+          <p id="csvMapperMeta" class="text-[11px] text-slate-400"></p>
+        </div>
+        <button id="closeMapperBtn" type="button" class="text-slate-400 hover:text-white p-1 rounded-md hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4 flex-1">
+        <div id="csvTemplateNotice" class="hidden rounded-lg border border-sky-500/35 bg-sky-950/40 px-3 py-1.5 text-[11px] text-sky-200"></div>
+
+        <div id="csvMappingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+
+        <div class="space-y-1.5">
+          <div class="text-xs font-semibold text-slate-200">Preview (first 3 rows mapped)</div>
+          <div class="overflow-x-auto border border-slate-800 rounded-lg">
+            <table class="w-full text-left text-[11px] border-collapse">
+              <thead class="bg-slate-950 text-slate-400">
+                <tr>
+                  <th class="px-2.5 py-1.5 border-b border-slate-800">Parcel ID</th>
+                  <th class="px-2.5 py-1.5 border-b border-slate-800">Address</th>
+                  <th class="px-2.5 py-1.5 border-b border-slate-800">Bid</th>
+                  <th class="px-2.5 py-1.5 border-b border-slate-800">Sale Date</th>
+                  <th class="px-2.5 py-1.5 border-b border-slate-800">Type</th>
+                  <th class="px-2.5 py-1.5 border-b border-slate-800">Lat / Lon</th>
+                </tr>
+              </thead>
+              <tbody id="csvPreviewBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-4 pt-1 text-[11px] text-slate-300">
+          <label class="flex items-center gap-1.5">
+            <span>Duplicate Parcel IDs:</span>
+            <select id="csvDupMode" class="px-2 py-1 rounded bg-slate-800 border border-slate-700 text-slate-100 text-[11px]">
+              <option value="skip">Skip existing</option>
+              <option value="update">Update existing</option>
+            </select>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input id="csvAutoGeocode" type="checkbox" checked class="accent-teal-500 w-3.5 h-3.5" />
+            <span>Auto-geocode rows missing lat/lon</span>
+          </label>
+          <label class="flex items-center gap-1.5 cursor-pointer">
+            <input id="csvSaveTemplate" type="checkbox" checked class="accent-sky-500 w-3.5 h-3.5" />
+            <span>Save mapping template</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-t border-slate-800 bg-slate-950/60">
+        <span class="text-[10px] text-slate-400">Rows missing both street address and valid coordinates will be skipped.</span>
+        <div class="flex items-center gap-2">
+          <button id="cancelMapperBtn" type="button" class="px-3 py-1.5 text-xs rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Cancel</button>
+          <button id="confirmImportBtn" type="button" class="px-4 py-1.5 text-xs font-medium rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white transition">Import Rows</button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1436,112 +1498,402 @@
       showToast("Added parcel " + parcelId);
     });
 
-    function parseCsvText(text) {
-      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      if (!lines.length) return 0;
-      const splitLine = (line) => {
-        const result = [];
-        let cur = "";
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
+    const CSV_TEMPLATE_KEY = "deederino_csv_templates_v1";
+    const CSV_FIELDS = [
+      { key: "parcelId", label: "Parcel ID", aliases: ["parcelid", "parcel", "apn", "folio", "renumber", "re", "accountnumber", "account", "pin", "strap", "taxid"] },
+      { key: "address", label: "Street Address", aliases: ["propertyaddress", "siteaddress", "siteaddr", "streetaddress", "address", "situs", "location", "street"] },
+      { key: "city", label: "City (optional)", aliases: ["city", "town", "municipality"] },
+      { key: "state", label: "State (optional)", aliases: ["state", "st"] },
+      { key: "zip", label: "ZIP (optional)", aliases: ["zipcode", "zip", "postalcode", "postal"] },
+      { key: "openingBid", label: "Opening Bid / Amt", aliases: ["openingbid", "minimumbid", "minbid", "taxdue", "faceamount", "totaldue", "judgment", "bid", "amount", "price"] },
+      { key: "saleDate", label: "Sale / Auction Date", aliases: ["saledate", "auctiondate", "scheduleddate", "auction", "date"] },
+      { key: "classification", label: "Property Type / Class", aliases: ["propertytype", "classification", "landuse", "type", "class", "use", "category"] },
+      { key: "certNo", label: "Case / Cert #", aliases: ["casenumber", "caseno", "certificateno", "certificate", "taxdeed", "certno", "cert", "case"] },
+      { key: "notes", label: "Notes / Legal / Owner", aliases: ["legaldesc", "description", "subdivision", "comments", "comment", "notes", "note", "legal", "owner", "desc"] },
+      { key: "lat", label: "Latitude (optional)", aliases: ["latitude", "lat"] },
+      { key: "lon", label: "Longitude (optional)", aliases: ["longitude", "long", "lng", "lon"] }
+    ];
+
+    let pendingCsv = null;
+
+    function normalizeHeader(h) {
+      return String(h || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function normalizeParcelKey(val) {
+      return String(val || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    }
+
+    function loadCsvTemplates() {
+      try {
+        const raw = localStorage.getItem(CSV_TEMPLATE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveCsvTemplate(fingerprint, mapping) {
+      try {
+        const all = loadCsvTemplates();
+        all[fingerprint] = mapping;
+        localStorage.setItem(CSV_TEMPLATE_KEY, JSON.stringify(all));
+      } catch (e) {}
+    }
+
+    function detectDelimiter(text) {
+      const sample = text.split(/\r?\n/).filter(l => l.trim()).slice(0, 5);
+      const candidates = [",", ";", "\t"];
+      let best = ",";
+      let bestScore = -1;
+      candidates.forEach(delim => {
+        const counts = sample.map(line => {
+          let c = 0;
+          let inQ = false;
+          for (let i = 0; i < line.length; i++) {
+            if (line[i] === '"') inQ = !inQ;
+            else if (line[i] === delim && !inQ) c++;
+          }
+          return c;
+        });
+        const total = counts.reduce((a, b) => a + b, 0);
+        if (total > bestScore) {
+          bestScore = total;
+          best = delim;
+        }
+      });
+      return best;
+    }
+
+    function parseDelimited(rawText) {
+      const clean = String(rawText || "").replace(/^\uFEFF/, "");
+      const delimiter = detectDelimiter(clean);
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean[i];
+        if (inQuotes) {
           if (ch === '"') {
-            inQuotes = !inQuotes;
-          } else if ((ch === "," || ch === "\t") && !inQuotes) {
-            result.push(cur.trim());
-            cur = "";
+            if (clean[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
           } else {
-            cur += ch;
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === delimiter) {
+            row.push(field.trim());
+            field = "";
+          } else if (ch === "\r") {
+            if (clean[i + 1] === "\n") i++;
+            row.push(field.trim());
+            field = "";
+            if (row.some(cell => cell !== "")) rows.push(row);
+            row = [];
+          } else if (ch === "\n") {
+            row.push(field.trim());
+            field = "";
+            if (row.some(cell => cell !== "")) rows.push(row);
+            row = [];
+          } else {
+            field += ch;
           }
         }
-        result.push(cur.trim());
-        return result;
-      };
-      const first = splitLine(lines[0]).map(h => h.toLowerCase());
-      const hasHeader = first.some(h => h.includes("parcel") || h.includes("address") || h.includes("lat") || h.includes("bid"));
-      const startIdx = hasHeader ? 1 : 0;
-      const findIdx = (keys, fallback) => {
-        if (!hasHeader) return fallback;
-        const idx = first.findIndex(h => keys.some(k => h.includes(k)));
-        return idx >= 0 ? idx : -1;
-      };
-      const idxParcel = findIdx(["parcel", "apn", "id"], 0);
-      const idxAddr = findIdx(["address", "situs", "location"], 1);
-      const idxLat = findIdx(["lat"], 2);
-      const idxLon = findIdx(["lon", "lng", "long"], 3);
-      const idxBid = findIdx(["bid", "amount", "price"], 4);
-      const idxDate = findIdx(["date", "sale"], 5);
-      const idxType = findIdx(["type", "class", "use"], 6);
-      const idxNotes = findIdx(["note", "comment"], 7);
+      }
+      if (field.length || row.length) {
+        row.push(field.trim());
+        if (row.some(cell => cell !== "")) rows.push(row);
+      }
+      return { delimiter, rows };
+    }
+
+    function parseMoney(raw) {
+      const str = String(raw || "").replace(/,/g, "");
+      const m = str.match(/-?\d+(?:\.\d+)?/);
+      return m ? Math.max(0, parseFloat(m[0])) : 0;
+    }
+
+    function parseDateISO(raw) {
+      const str = String(raw || "").trim();
+      if (!str) return "";
+      let m = str.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+      if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+      m = str.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/);
+      if (m) {
+        const year = m[3].length === 2 ? String(2000 + parseInt(m[3], 10)) : m[3];
+        return `${year}-${m[1].padStart(2, "0")}-${m[2].padStart(2, "0")}`;
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        if (y >= 1990 && y <= 2050) {
+          return `${y}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+        }
+      }
+      return str;
+    }
+
+    function autoMapHeaders(headers) {
+      const norm = headers.map(normalizeHeader);
+      const fingerprint = norm.join("|");
+      const templates = loadCsvTemplates();
+      if (templates[fingerprint]) {
+        return { mapping: Object.assign({}, templates[fingerprint]), fromTemplate: true, fingerprint };
+      }
+      const mapping = {};
+      const used = new Set();
+      CSV_FIELDS.forEach(f => { mapping[f.key] = -1; });
+      CSV_FIELDS.forEach(f => {
+        for (const alias of f.aliases) {
+          const exactIdx = norm.findIndex((h, i) => !used.has(i) && h === alias);
+          if (exactIdx >= 0) {
+            mapping[f.key] = exactIdx;
+            used.add(exactIdx);
+            return;
+          }
+        }
+      });
+      CSV_FIELDS.forEach(f => {
+        if (mapping[f.key] >= 0) return;
+        for (const alias of f.aliases) {
+          if (alias.length < 3) continue;
+          const partialIdx = norm.findIndex((h, i) => !used.has(i) && h.includes(alias));
+          if (partialIdx >= 0) {
+            mapping[f.key] = partialIdx;
+            used.add(partialIdx);
+            return;
+          }
+        }
+      });
+      return { mapping, fromTemplate: false, fingerprint };
+    }
+
+    function mapRowToRecord(row, mapping) {
+      const get = (k) => (mapping[k] >= 0 && row[mapping[k]] !== undefined ? String(row[mapping[k]]).trim() : "");
+      const parcelId = get("parcelId");
+      let address = get("address");
+      const city = get("city");
+      const state = get("state");
+      const zip = get("zip");
+      const tailParts = [];
+      if (city && !address.toLowerCase().includes(city.toLowerCase())) tailParts.push(city);
+      const stZip = [state, zip].filter(Boolean).join(" ");
+      if (stZip && !address.includes(zip || "__none__")) tailParts.push(stZip);
+      if (tailParts.length) address = [address, tailParts.join(", ")].filter(Boolean).join(", ");
+      const rawLat = parseFloat(get("lat"));
+      const rawLon = parseFloat(get("lon"));
+      const hasCoords = !isNaN(rawLat) && !isNaN(rawLon) && Math.abs(rawLat) <= 90 && Math.abs(rawLon) <= 180;
+      const openingBid = parseMoney(get("openingBid"));
+      const saleDate = parseDateISO(get("saleDate"));
+      const classification = get("classification") || "Imported";
+      const certNo = get("certNo");
+      const notes = get("notes");
+      return { parcelId, address, hasCoords, lat: hasCoords ? rawLat : NaN, lon: hasCoords ? rawLon : NaN, openingBid, saleDate, classification, certNo, notes };
+    }
+
+    function renderMapperPreview() {
+      if (!pendingCsv) return;
+      const tbody = document.getElementById("csvPreviewBody");
+      const previewRows = pendingCsv.dataRows.slice(0, 3);
+      if (!previewRows.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="px-2.5 py-3 text-center text-slate-400">No data rows found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = previewRows.map(r => {
+        const rec = mapRowToRecord(r, pendingCsv.mapping);
+        const coords = rec.hasCoords ? `${rec.lat.toFixed(5)}, ${rec.lon.toFixed(5)}` : "Auto-geocode";
+        return `
+          <tr>
+            <td class="px-2.5 py-1.5 font-mono text-white whitespace-nowrap">${escapeHtml(rec.parcelId || "—")}</td>
+            <td class="px-2.5 py-1.5 text-slate-200">${escapeHtml(rec.address || "—")}</td>
+            <td class="px-2.5 py-1.5 text-emerald-300 whitespace-nowrap">${rec.openingBid ? formatCurrency(rec.openingBid) : "—"}</td>
+            <td class="px-2.5 py-1.5 whitespace-nowrap">${escapeHtml(rec.saleDate || "—")}</td>
+            <td class="px-2.5 py-1.5 whitespace-nowrap">${escapeHtml(rec.classification)}</td>
+            <td class="px-2.5 py-1.5 font-mono text-slate-400 whitespace-nowrap">${escapeHtml(coords)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function openCsvMapper(rawText, label) {
+      const parsed = parseDelimited(rawText);
+      if (parsed.rows.length < 1) {
+        showToast("No rows found in CSV.");
+        return;
+      }
+      const firstRow = parsed.rows[0];
+      const looksLikeHeader = firstRow.some(cell => {
+        const n = normalizeHeader(cell);
+        return CSV_FIELDS.some(f => f.aliases.some(a => n === a || (a.length >= 4 && n.includes(a))));
+      });
+      const headers = looksLikeHeader ? firstRow : firstRow.map((_, idx) => `Column ${idx + 1}`);
+      const dataRows = looksLikeHeader ? parsed.rows.slice(1) : parsed.rows;
+      if (!dataRows.length) {
+        showToast("Header detected, but no data rows found.");
+        return;
+      }
+      const { mapping, fromTemplate, fingerprint } = autoMapHeaders(headers);
+      pendingCsv = { headers, dataRows, mapping, fingerprint, label, delimiter: parsed.delimiter };
+      const delimName = parsed.delimiter === "\t" ? "Tab (TSV)" : parsed.delimiter === ";" ? "Semicolon" : "Comma";
+      document.getElementById("csvMapperMeta").textContent = `${label} · ${dataRows.length} data row(s) · ${delimName} delimiter · ${headers.length} column(s)`;
+      const notice = document.getElementById("csvTemplateNotice");
+      if (fromTemplate) {
+        notice.textContent = "Loaded your saved column mapping template for this CSV layout.";
+        notice.classList.remove("hidden");
+      } else {
+        notice.classList.add("hidden");
+      }
+
+      const grid = document.getElementById("csvMappingGrid");
+      const optionsHtml = headers.map((h, idx) => `<option value="${idx}">${escapeHtml(h || ("Column " + (idx + 1)))}</option>`).join("");
+      grid.innerHTML = CSV_FIELDS.map(f => `
+        <label class="block space-y-1">
+          <span class="text-[11px] font-medium text-slate-300">${escapeHtml(f.label)}</span>
+          <select data-field-key="${f.key}" class="mapper-select w-full px-2 py-1.5 text-xs rounded-lg bg-slate-800 border border-slate-700 text-slate-100 focus:outline-none focus:border-sky-400">
+            <option value="-1">-- Skip --</option>
+            ${optionsHtml}
+          </select>
+        </label>
+      `).join("");
+
+      grid.querySelectorAll(".mapper-select").forEach(sel => {
+        const key = sel.dataset.fieldKey;
+        sel.value = String(mapping[key] >= 0 ? mapping[key] : -1);
+        sel.addEventListener("change", () => {
+          pendingCsv.mapping[key] = parseInt(sel.value, 10);
+          renderMapperPreview();
+        });
+      });
+
+      renderMapperPreview();
+      document.getElementById("csvMapperModal").classList.remove("hidden");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeCsvMapper() {
+      document.getElementById("csvMapperModal").classList.add("hidden");
+      pendingCsv = null;
+    }
+
+    document.getElementById("closeMapperBtn").addEventListener("click", closeCsvMapper);
+    document.getElementById("cancelMapperBtn").addEventListener("click", closeCsvMapper);
+
+    document.getElementById("confirmImportBtn").addEventListener("click", () => {
+      if (!pendingCsv) return;
+      const { dataRows, mapping, fingerprint, label } = pendingCsv;
+      const dupMode = document.getElementById("csvDupMode").value;
+      const doAutoGeo = document.getElementById("csvAutoGeocode").checked;
+      const saveTpl = document.getElementById("csvSaveTemplate").checked;
+      if (saveTpl) saveCsvTemplate(fingerprint, mapping);
 
       let added = 0;
+      let updated = 0;
+      let skipped = 0;
       const needsGeo = [];
-      const doAutoGeo = document.getElementById("csvAutoGeocode").checked;
-      for (let i = startIdx; i < lines.length; i++) {
-        const cols = splitLine(lines[i]);
-        const parcelId = idxParcel >= 0 ? (cols[idxParcel] || "") : "";
-        if (!parcelId) continue;
-        const rawLat = idxLat >= 0 ? parseFloat(cols[idxLat]) : NaN;
-        const rawLon = idxLon >= 0 ? parseFloat(cols[idxLon]) : NaN;
-        const lat = !isNaN(rawLat) ? rawLat : 29.93 + (Math.random() - 0.5) * 0.04;
-        const lon = !isNaN(rawLon) ? rawLon : -81.82 + (Math.random() - 0.5) * 0.04;
-        const hasCoords = !isNaN(rawLat) && !isNaN(rawLon);
-        const bidStr = idxBid >= 0 ? String(cols[idxBid] || "").replace(/[^0-9.]/g, "") : "";
+
+      dataRows.forEach((row, i) => {
+        const rec = mapRowToRecord(row, mapping);
+        if (!rec.address && !rec.hasCoords) {
+          skipped++;
+          return;
+        }
+        const parcelDisplay = rec.parcelId || `ROW-${Date.now().toString().slice(-4)}-${i + 1}`;
+        const pKey = normalizeParcelKey(rec.parcelId);
+        const existing = pKey ? properties.find(p => normalizeParcelKey(p.parcelId) === pKey) : null;
+
+        if (existing) {
+          if (dupMode === "skip") {
+            skipped++;
+            return;
+          }
+          if (rec.address) existing.address = rec.address;
+          if (rec.openingBid > 0) existing.openingBid = rec.openingBid;
+          if (rec.saleDate) existing.saleDate = rec.saleDate;
+          if (rec.classification && rec.classification !== "Imported") existing.classification = rec.classification;
+          if (rec.certNo) existing.certNo = rec.certNo;
+          if (rec.notes) existing.notes = existing.notes ? `${existing.notes} | ${rec.notes}` : rec.notes;
+          if (rec.hasCoords) {
+            existing.lat = rec.lat;
+            existing.lon = rec.lon;
+            existing.coordAccuracy = "manual";
+            existing.coordNote = "Updated from CSV";
+          } else if (doAutoGeo && existing.coordAccuracy === "approx") {
+            needsGeo.push(existing);
+          }
+          updated++;
+          return;
+        }
+
+        const lat = rec.hasCoords ? rec.lat : 29.93 + (Math.random() - 0.5) * 0.04;
+        const lon = rec.hasCoords ? rec.lon : -81.82 + (Math.random() - 0.5) * 0.04;
         const item = {
           id: "csv-" + Date.now() + "-" + i,
-          parcelId,
-          certNo: "",
-          address: idxAddr >= 0 && cols[idxAddr] ? cols[idxAddr] : "Clay County, FL",
+          parcelId: parcelDisplay,
+          certNo: rec.certNo,
+          address: rec.address || `${lat.toFixed(5)}, ${lon.toFixed(5)}`,
           lat,
           lon,
-          coordAccuracy: hasCoords ? "manual" : "approx",
-          coordNote: hasCoords ? "Imported coordinates" : "No lat/lon in CSV — placeholder Clay County pin",
-          openingBid: bidStr ? parseFloat(bidStr) : 0,
-          saleDate: idxDate >= 0 ? (cols[idxDate] || "") : "",
-          classification: idxType >= 0 && cols[idxType] ? cols[idxType] : "Imported",
+          coordAccuracy: rec.hasCoords ? "manual" : "approx",
+          coordNote: rec.hasCoords ? "Imported coordinates" : "No lat/lon in CSV — awaiting geocode",
+          openingBid: rec.openingBid,
+          saleDate: rec.saleDate,
+          classification: rec.classification,
           legal: "",
-          sourceLabel: "Imported CSV",
+          sourceLabel: `CSV · ${label}`,
           sourceUrl: "https://landmark.clayclerk.com/TaxDeed",
           sourceType: "user",
           riskStatus: "unchecked",
           floodZone: "",
           wetlandType: "",
           lastChecked: "",
-          notes: idxNotes >= 0 ? (cols[idxNotes] || "") : ""
+          notes: rec.notes
         };
         properties.unshift(item);
-        if (!hasCoords && doAutoGeo && item.address !== "Clay County, FL") needsGeo.push(item);
+        if (!rec.hasCoords && doAutoGeo && rec.address) needsGeo.push(item);
         added++;
+      });
+
+      closeCsvMapper();
+      saveProperties();
+      renderList();
+      if (added > 0 || updated > 0) switchTab("properties");
+      const summaryText = `Import complete: ${added} added, ${updated} updated, ${skipped} skipped.`;
+      const box = document.getElementById("importSummaryBox");
+      if (box) {
+        box.textContent = summaryText;
+        box.classList.remove("hidden");
       }
-      if (added > 0) {
-        saveProperties();
-        renderList();
-        switchTab("properties");
-        if (needsGeo.length) {
-          (async () => {
-            let count = 0;
-            for (const item of needsGeo) {
-              if (await geocodeProperty(item, true)) count++;
-            }
-            if (count > 0) {
-              renderList();
-              showToast(`Auto-geocoded ${count} imported CSV row(s).`);
-            }
-          })();
-        }
+      showToast(summaryText);
+      document.getElementById("csvPasteInput").value = "";
+
+      if (needsGeo.length) {
+        (async () => {
+          let count = 0;
+          for (const item of needsGeo) {
+            if (await geocodeProperty(item, true)) count++;
+          }
+          if (count > 0) {
+            renderList();
+            showToast(`Auto-geocoded ${count} of ${needsGeo.length} imported row(s).`);
+          }
+        })();
       }
-      return added;
-    }
+    });
 
     document.getElementById("importPasteBtn").addEventListener("click", () => {
       const txt = document.getElementById("csvPasteInput").value.trim();
       if (!txt) {
-        showToast("Paste CSV rows first.");
+        showToast("Paste CSV or TSV rows first.");
         return;
       }
-      const n = parseCsvText(txt);
-      showToast(n > 0 ? `Imported ${n} parcel(s).` : "No valid rows found.");
-      if (n > 0) document.getElementById("csvPasteInput").value = "";
+      openCsvMapper(txt, "Pasted CSV");
     });
 
     document.getElementById("csvFileInput").addEventListener("change", (e) => {
@@ -1549,8 +1901,7 @@
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
-        const n = parseCsvText(String(reader.result || ""));
-        showToast(n > 0 ? `Imported ${n} parcel(s) from ${file.name}.` : "No valid rows found in file.");
+        openCsvMapper(String(reader.result || ""), file.name);
         e.target.value = "";
       };
       reader.readAsText(file);
